@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Life Journey – میری زندگی کا سفر (Live Preview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-midnight: #060919;
+      --bg-navy: #0c122e;
+      --bg-royal-purple: #1e133b;
+      --gold-primary: #e5b94c;
+      --gold-soft: #f7df9b;
+      --gold-glow: rgba(229, 185, 76, 0.28);
+      --glass-bg: rgba(16, 23, 54, 0.78);
+      --glass-border: rgba(229, 185, 76, 0.28);
+      --text-main: #f5f7ff;
+      --text-muted: #a6b0d1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #231547 0%, #0b1029 45%, #050714 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 25px 35px, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1px 1px at 95px 140px, rgba(229, 185, 76, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 220px 80px, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1px 1px at 350px 210px, rgba(229, 185, 76, 0.45), transparent);
+      background-size: 500px 280px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .urdu { font-family: 'Noto Nastaliq Urdu', serif; line-height: 2; }
+    .cinzel { font-family: 'Cinzel', serif; }
+
+    /* Non-sticky header so top section scrolls freely with the page */
+    nav {
+      position: relative;
+      z-index: 10;
+      background: rgba(8, 12, 32, 0.88);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 0.9rem 1.5rem;
+    }
+
+    .nav-inner, .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .container { padding: 1.5rem; }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(229, 185, 76, 0.55);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 22px var(--gold-glow);
+    }
+
+    .stat-card { cursor: pointer; }
+    .stat-card:hover { transform: translateY(-4px); }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.3rem;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f0c963 0%, #c8962c 100%);
+      color: #090d22;
+      font-weight: 700;
+      border: none;
+      border-radius: 11px;
+      padding: 0.72rem 1.35rem;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px var(--gold-glow);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--gold-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 0.5rem 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover, .btn-outline.active {
+      background: rgba(229, 185, 76, 0.18);
+      border-color: var(--gold-primary);
+    }
+
+    input, select {
+      width: 100%;
+      background: rgba(8, 12, 32, 0.88);
+      border: 1px solid rgba(166, 176, 209, 0.28);
+      color: var(--text-main);
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-top: 0.3rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 3px rgba(229, 185, 76, 0.15);
+    }
+
+    .dob-wrapper {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      margin-top: 0.3rem;
+    }
+
+    .dob-wrapper input[type="text"] {
+      margin-top: 0;
+      flex: 1;
+    }
+
+    .picker-btn {
+      position: relative;
+      width: 42px;
+      height: 41px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(229, 185, 76, 0.14);
+      color: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .picker-btn input[type="date"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(229, 185, 76, 0.15);
+      color: var(--gold-soft);
+      border: 1px solid rgba(229, 185, 76, 0.35);
+    }
+
+    .stat-val {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin: 0.35rem 0;
+    }
+
+    .timeline {
+      border-left: 2px solid rgba(229, 185, 76, 0.38);
+      margin-left: 0.7rem;
+      padding-left: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .timeline-item {
+      position: relative;
+      background: rgba(8, 12, 32, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -1.68rem;
+      top: 1.05rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold-primary);
+      box-shadow: 0 0 10px var(--gold-primary);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 18, 0.82);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <div>
+        <div class="cinzel" style="font-size: 1.2rem; font-weight: 700; color: var(--gold-soft);">
+          ✦ My Life Journey
+        </div>
+        <div class="urdu" style="font-size: 0.85rem; color: var(--text-muted); margin-top: -6px;">
+          میری زندگی کا سفر
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <span class="badge" style="align-self: center;">Interactive Standalone Preview</span>
+        <button class="btn-gold" onclick="downloadPDF()">⬇ Download My Life Journey PDF</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Hero Banner -->
+    <section class="glass-card" style="margin-bottom: 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <span class="badge">Personal Time & Hijri Chronicle</span>
+        <h1 id="welcomeHeading" class="cinzel" style="font-size: 1.8rem; color: var(--gold-soft); margin-top: 0.4rem;">
+          Welcome, Muhammad Ali!
+        </h1>
+        <p id="ageSentence" style="font-size: 1.05rem; color: var(--text-main); margin-top: 0.2rem;"></p>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Live Seconds Lived</div>
+        <div id="liveSecondsDisplay" style="font-size: 1.55rem; font-weight: 700; color: var(--gold-primary);">0</div>
+      </div>
+    </section>
+
+    <!-- Calculator Inputs -->
+    <section class="glass-card" style="margin-bottom: 1.4rem;">
+      <h2 style="color: var(--gold-soft); font-size: 1.15rem; margin-bottom: 0.9rem;">Date of Birth & Calendar Calculator</h2>
+      <div class="grid-4" style="margin-bottom: 1rem;">
+        <div>
+          <label style="font-size: 0.82rem; color: var(--text-muted);">Full Name</label>
+          <input id="inputName" type="text" value="Muhammad Ali" />
+        </div>
+        <div>
+          <label style="font-size: 0.82rem; color: var(--text-muted);">Date of Birth (DD/MM/YYYY)</label>
+          <div class="dob-wrapper">
+            <input
+              id="inputDob"
+              type="text"
+              inputmode="numeric"
+              placeholder="e.g. 25/5/2005 or 25/05/2005"
+              value="25/5/2005"
+              onkeydown="if(event.key==='Enter') recalculateAll()"
+            />
+            <label class="picker-btn" title="Pick from Calendar">
+              📅
+              <input id="hiddenDatePicker" type="date" onchange="syncFromPicker(this.value)" />
+            </label>
+          </div>
+        </div>
+        <div>
+          <label style="font-size: 0.82rem; color: var(--text-muted);">Country</label>
+          <select id="inputCountry" onchange="syncMethod()">
+            <option value="Pakistan" selected>Pakistan</option>
+            <option value="Saudi Arabia">Saudi Arabia</option>
+            <option value="United Arab Emirates">United Arab Emirates</option>
+            <option value="United Kingdom">United Kingdom</option>
+            <option value="United States">United States</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.82rem; color: var(--text-muted);">Hijri Calendar Method</label>
+          <select id="inputMethod">
+            <option value="PAKISTAN_OBSERVED">Pakistan Observed (Ruet-e-Hilal +1d)</option>
+            <option value="UMM_AL_QURA">Umm al-Qura / Tabular</option>
+          </select>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <span id="errorMsg" style="color: #f87171; font-size: 0.88rem; font-weight: 600;"></span>
+        <button class="btn-gold" onclick="recalculateAll()">✦ Calculate My Life Journey</button>
+      </div>
+    </section>
+
+    <!-- 8 Statistics Cards -->
+    <section id="cardsGrid" class="grid-4" style="margin-bottom: 1.4rem;"></section>
+
+    <!-- Life in Numbers & Next Birthday -->
+    <section class="grid-2" style="margin-bottom: 1.4rem;">
+      <div class="glass-card">
+        <h3 style="color: var(--gold-soft); margin-bottom: 0.8rem;">Your Life in Numbers</h3>
+        <div id="lifeInNumbersList" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.93rem;"></div>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.8rem;">
+          Note: Combined event counts track distinct occasion occurrences and may overlap on calendar dates; they are never added to Total Elapsed Days Lived.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="color: var(--gold-soft); margin-bottom: 0.8rem;">Friday & Next Birthday Analysis</h3>
+        <div id="fridayAndBirthdayBox" style="font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- Islamic & National Occasions -->
+    <section class="grid-2" style="margin-bottom: 1.4rem;">
+      <div class="glass-card">
+        <h3 style="color: var(--gold-soft); margin-bottom: 0.3rem;">Islamic Occasions</h3>
+        <p id="islamicMethodNote" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem;"></p>
+        <div id="islamicList" style="display: flex; flex-direction: column; gap: 0.55rem;"></div>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="color: var(--gold-soft); margin-bottom: 0.3rem;">Pakistan National Occasions</h3>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem;">
+          Occurrences vs. observed holiday calendar days
+        </p>
+        <div id="nationalList" style="display: flex; flex-direction: column; gap: 0.55rem;"></div>
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="glass-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
+        <div>
+          <h3 style="color: var(--gold-soft);">Complete Life Journey Timeline</h3>
+          <p id="timelineSubtitle" style="font-size: 0.83rem; color: var(--text-muted);"></p>
+        </div>
+        <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+          <button class="btn-outline active" onclick="setTimelineFilter('ALL', this)">All Events</button>
+          <button class="btn-outline" onclick="setTimelineFilter('ISLAMIC', this)">Islamic</button>
+          <button class="btn-outline" onclick="setTimelineFilter('NATIONAL', this)">National</button>
+          <button class="btn-outline" onclick="setTimelineFilter('BIRTHDAY', this)">Birthdays</button>
+        </div>
+      </div>
+      <div id="timelineContainer" class="timeline"></div>
+    </section>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" onclick="closeModal()">
+    <div class="glass-card" style="max-width: 620px; width: 100%; max-height: 82vh; overflow-y: auto;" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <h3 id="modalTitle" style="color: var(--gold-soft);"></h3>
+        <button class="btn-outline" onclick="closeModal()">✕</button>
+      </div>
+      <p id="modalSummary" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
+      <div id="modalBody" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentState = null;
+    let currentFilter = 'ALL';
+    let secondsTimer = null;
+
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    }
+
+    /**
+     * Parses DD/MM/YYYY, D/M/YYYY, DD-MM-YYYY, or YYYY-MM-DD flexibly.
+     */
+    function parseFlexibleDate(raw) {
+      const cleaned = raw.trim();
+      let day, month, year;
+
+      // Match DD/MM/YYYY or D/M/YYYY or DD-MM-YYYY or DD.MM.YYYY
+      const dmyMatch = cleaned.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+      // Match YYYY-MM-DD or YYYY/MM/DD
+      const ymdMatch = cleaned.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+
+      if (dmyMatch) {
+        day = parseInt(dmyMatch[1], 10);
+        month = parseInt(dmyMatch[2], 10);
+        year = parseInt(dmyMatch[3], 10);
+      } else if (ymdMatch) {
+        year = parseInt(ymdMatch[1], 10);
+        month = parseInt(ymdMatch[2], 10);
+        day = parseInt(ymdMatch[3], 10);
+      } else {
+        return null;
+      }
+
+      if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) {
+        return null;
+      }
+
+      const dt = new Date(year, month - 1, day, 0, 0, 0);
+      // Verify exact calendar validity (catches Feb 29 on non-leap years, April 31, etc.)
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+        return null;
+      }
+
+      return { dt, year, month, day };
+    }
+
+    function syncFromPicker(isoVal) {
+      if (!isoVal) return;
+      const [y, m, d] = isoVal.split('-').map(Number);
+      document.getElementById('inputDob').value = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+      recalculateAll();
+    }
+
+    function hijriToGregorian(hYear, hMonth, hDay, method) {
+      const jd = Math.floor((11 * hYear + 3) / 30) + 354 * hYear + 30 * hMonth - Math.floor((hMonth - 1) / 2) + hDay + 1948440 - 385;
+      let l = jd + 68569;
+      const n = Math.floor((4 * l) / 146097);
+      l = l - Math.floor((146097 * n + 3) / 4);
+      const i = Math.floor((4000 * (l + 1)) / 1461001);
+      l = l - Math.floor((1461 * i) / 4) + 31;
+      const j = Math.floor((80 * l) / 2447);
+      const day = l - Math.floor((2447 * j) / 80);
+      l = Math.floor(j / 11);
+      const month = j + 2 - 12 * l;
+      const year = 100 * (n - 49) + i + l;
+      const dt = new Date(year, month - 1, day);
+      if (method === 'PAKISTAN_OBSERVED') dt.setDate(dt.getDate() + 1);
+      return dt;
+    }
+
+    function formatISO(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDMY(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${d}/${m}/${y}`;
+    }
+
+    function syncMethod() {
+      const c = document.getElementById('inputCountry').value;
+      document.getElementById('inputMethod').value = c === 'Pakistan' ? 'PAKISTAN_OBSERVED' : 'UMM_AL_QURA';
+    }
+
+    function openModal(title, summary, items) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalSummary').textContent = summary;
+      document.getElementById('modalBody').innerHTML = items.map(it => `
+        <div style="background: rgba(6,9,25,0.7); border: 1px solid rgba(229,185,76,0.2); border-radius: 10px; padding: 0.65rem 0.9rem;">
+          <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+            <strong>${it.label}</strong>
+            <span class="badge">${it.date}</span>
+          </div>
+          ${it.note ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.25rem;">${it.note}</div>` : ''}
+        </div>
+      `).join('');
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    function recalculateAll() {
+      const name = document.getElementById('inputName').value.trim() || 'Traveler';
+      const dobRaw = document.getElementById('inputDob').value;
+      const country = document.getElementById('inputCountry').value;
+      const method = document.getElementById('inputMethod').value;
+      const errEl = document.getElementById('errorMsg');
+      errEl.textContent = '';
+
+      const parsed = parseFlexibleDate(dobRaw);
+      if (!parsed) {
+        errEl.textContent = 'Invalid date! Please enter a valid date like 25/5/2005 or 25/05/2005.';
+        return;
+      }
+
+      const { dt: dob, year: by, month: bm, day: bd } = parsed;
+      const dobVal = formatISO(dob);
+      const dobDisplay = formatDMY(dob);
+
+      // Sync hidden date picker value
+      document.getElementById('hiddenDatePicker').value = dobVal;
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+
+      if (dob > today) {
+        errEl.textContent = 'Date of birth cannot be in the future.';
+        return;
+      }
+
+      // Exact calendar years, months, days
+      let years = today.getFullYear() - dob.getFullYear();
+      let months = today.getMonth() - dob.getMonth();
+      let days = today.getDate() - dob.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const totalCompleteMonths = years * 12 + months;
+      const elapsedDays = Math.floor((today - dob) / (1000 * 60 * 60 * 24));
+      const inclusiveDays = elapsedDays + 1;
+      const weeks = Math.floor(elapsedDays / 7);
+      let liveSeconds = Math.floor((now - dob) / 1000);
+      const totalMinutes = Math.floor(liveSeconds / 60);
+      const totalHours = Math.floor(totalMinutes / 60);
+
+      // Exact Fridays
+      const startDow = dob.getDay(); // 5 = Friday
+      const offsetToFriday = (5 - startDow + 7) % 7;
+      const firstFriday = new Date(dob.getFullYear(), dob.getMonth(), dob.getDate() + offsetToFriday);
+      const totalFridays = firstFriday <= today ? Math.floor((today - firstFriday) / (7 * 86400000)) + 1 : 0;
+
+      // Next Birthday
+      const isFeb29 = bm === 2 && bd === 29;
+      let nextBdayYear = today.getFullYear();
+      const makeBday = (yr) => (isFeb29 && !isLeapYear(yr)) ? new Date(yr, 1, 28) : new Date(yr, bm - 1, bd);
+      let nextBday = makeBday(nextBdayYear);
+      if (nextBday < today) {
+        nextBdayYear += 1;
+        nextBday = makeBday(nextBdayYear);
+      }
+      const daysUntilBday = Math.round((nextBday - today) / 86400000);
+
+      // Islamic Events
+      const startH = Math.floor((by - 622) * (33 / 32)) - 1;
+      const endH = Math.floor((today.getFullYear() - 622) * (33 / 32)) + 2;
+      const islamicDefs = [
+        { key: 'RAMADAN', name: 'Ramadan (رمضان)', m: 9, d: 1, dur: 30 },
+        { key: 'EID_FITR', name: 'Eid-ul-Fitr (عید الفطر)', m: 10, d: 1, dur: 3 },
+        { key: 'EID_ADHA', name: 'Eid-ul-Adha (عید الاضحیٰ)', m: 12, d: 10, dur: 3 },
+        { key: 'ASHURA', name: 'Ashura – 9 & 10 Muharram', m: 1, d: 9, dur: 2 },
+        { key: 'SHAB_BARAT', name: 'Shab-e-Barat – 15 Shaban', m: 8, d: 15, dur: 1 },
+        { key: 'SHAB_MERAJ', name: 'Shab-e-Meraj – 27 Rajab', m: 7, d: 27, dur: 1 },
+        { key: 'LAYLAT_QADR', name: 'Laylat-ul-Qadr (Last 10 Nights)', m: 9, d: 21, dur: 10 },
+        { key: 'MILAD', name: 'Eid Milad-un-Nabi – 12 Rabi-ul-Awwal', m: 3, d: 12, dur: 1 },
+        { key: 'ARAFAH', name: 'Youm-e-Arafah – 9 Dhul Hijjah', m: 12, d: 9, dur: 1 },
+        { key: 'NEW_YEAR', name: 'Islamic New Year – 1 Muharram', m: 1, d: 1, dur: 1 },
+      ];
+
+      const timeline = [{
+        category: 'BIRTHDAY',
+        title: `Born into the World (${country})`,
+        date: dobVal,
+        displayDate: dobDisplay,
+        desc: `Born on ${dob.toLocaleDateString('en-US', { weekday: 'long' })} (${dobDisplay})`,
+      }];
+
+      for (let yr = by + 1; yr <= today.getFullYear(); yr++) {
+        const b = makeBday(yr);
+        if (b <= today) {
+          timeline.push({
+            category: 'BIRTHDAY',
+            title: `${yr - by}th Birthday Milestone`,
+            date: formatISO(b),
+            displayDate: formatDMY(b),
+            desc: `Turned ${yr - by} years old`,
+          });
+        }
+      }
+
+      const islamicResults = islamicDefs.map(def => {
+        const history = [];
+        for (let hy = startH; hy <= endH; hy++) {
+          const st = hijriToGregorian(hy, def.m, def.d, method);
+          const en = new Date(st.getFullYear(), st.getMonth(), st.getDate() + def.dur - 1);
+          if (st <= today && en >= dob) {
+            history.push({
+              hijri: `${hy} AH`,
+              start: formatDMY(st),
+              end: formatDMY(en),
+            });
+            timeline.push({
+              category: 'ISLAMIC',
+              title: `${def.name} (${hy} AH)`,
+              date: formatISO(st),
+              displayDate: formatDMY(st),
+              desc: method === 'PAKISTAN_OBSERVED' ? 'Historically verified / Pakistan lunar offset' : 'Calculated Hijri date',
+            });
+          }
+        }
+        return { ...def, occurrences: history.length, history };
+      });
+
+      // National Occasions
+      const nationalDefs = [
+        { name: 'Kashmir Day (5 Feb)', m: 2, d: 5 },
+        { name: 'Pakistan Day (23 Mar)', m: 3, d: 23 },
+        { name: 'Labour Day (1 May)', m: 5, d: 1 },
+        { name: 'Youm-e-Takbeer (28 May)', m: 5, d: 28, minY: 1998 },
+        { name: 'Independence Day (14 Aug)', m: 8, d: 14 },
+        { name: 'Iqbal Day (9 Nov)', m: 11, d: 9 },
+        { name: 'Quaid-e-Azam Day (25 Dec)', m: 12, d: 25 },
+      ];
+
+      const distinctSpecialDates = new Set();
+      const nationalResults = nationalDefs.map(nd => {
+        const dates = [];
+        const startY = nd.minY ? Math.max(by, nd.minY) : by;
+        for (let y = startY; y <= today.getFullYear(); y++) {
+          const dt = new Date(y, nd.m - 1, nd.d);
+          if (dt >= dob && dt <= today) {
+            const iso = formatISO(dt);
+            const dmy = formatDMY(dt);
+            dates.push(dmy);
+            distinctSpecialDates.add(iso);
+            timeline.push({
+              category: 'NATIONAL',
+              title: nd.name,
+              date: iso,
+              displayDate: dmy,
+              desc: 'Pakistan National Occasion',
+            });
+          }
+        }
+        return { name: nd.name, occurrences: dates.length, dates };
+      });
+
+      timeline.sort((a, b) => a.date.localeCompare(b.date));
+
+      const ramadanCount = islamicResults.find(i => i.key === 'RAMADAN').occurrences;
+      const fitrCount = islamicResults.find(i => i.key === 'EID_FITR').occurrences;
+      const adhaCount = islamicResults.find(i => i.key === 'EID_ADHA').occurrences;
+      const totalIslamic = islamicResults.reduce((s, x) => s + x.occurrences, 0);
+      const totalNational = nationalResults.reduce((s, x) => s + x.occurrences, 0);
+
+      currentState = {
+        name, dobVal, dobDisplay, country, method, years, months, days, elapsedDays, inclusiveDays,
+        weeks, totalCompleteMonths, totalHours, totalMinutes, totalFridays, daysUntilBday,
+        nextBday: formatDMY(nextBday), nextTurning: nextBdayYear - by,
+        ramadanCount, fitrCount, adhaCount, totalIslamic, totalNational,
+        distinctSpecialCount: distinctSpecialDates.size,
+        islamicResults, nationalResults, timeline,
+      };
+
+      // Update UI
+      document.getElementById('welcomeHeading').textContent = `Welcome, ${name}!`;
+      document.getElementById('ageSentence').textContent = `You are ${years} years, ${months} months and ${days} days old.`;
+
+      if (secondsTimer) clearInterval(secondsTimer);
+      document.getElementById('liveSecondsDisplay').textContent = liveSeconds.toLocaleString();
+      secondsTimer = setInterval(() => {
+        liveSeconds += 1;
+        document.getElementById('liveSecondsDisplay').textContent = liveSeconds.toLocaleString();
+      }, 1000);
+
+      const cards = [
+        { title: 'Total Days Lived', val: elapsedDays, sub: `${inclusiveDays.toLocaleString()} inclusive calendar days`, click: () => openModal('Age & Time Breakdown', `You are ${years} years, ${months} months and ${days} days old.`, [
+          { label: 'Total Elapsed Days', date: elapsedDays.toLocaleString() },
+          { label: 'Total Calendar Weeks', date: weeks.toLocaleString() },
+          { label: 'Total Complete Months', date: totalCompleteMonths.toLocaleString() },
+          { label: 'Total Exact Hours', date: totalHours.toLocaleString() },
+          { label: 'Total Exact Minutes', date: totalMinutes.toLocaleString() },
+        ]) },
+        { title: 'Total Fridays', val: totalFridays, sub: `Total Fridays in your life: ${totalFridays.toLocaleString()}`, click: () => openModal('Friday / Jummah Count', `Total Fridays in your life: ${totalFridays.toLocaleString()}`, [
+          { label: 'Inclusive Rule', date: 'Active', note: 'Includes birth date if Friday and today if Friday. Counts calendar Fridays.' }
+        ]) },
+        { title: 'Total Ramadans', val: ramadanCount, sub: 'Click to view Ramadan dates', click: () => {
+          const r = islamicResults.find(i => i.key === 'RAMADAN');
+          openModal(r.name, `${r.occurrences} Ramadan seasons experienced`, r.history.map(h => ({ label: h.hijri, date: `${h.start} → ${h.end}` })));
+        }},
+        { title: 'Total Eid-ul-Fitr', val: fitrCount, sub: 'Click to view Eid dates', click: () => {
+          const r = islamicResults.find(i => i.key === 'EID_FITR');
+          openModal(r.name, `${r.occurrences} Eid-ul-Fitr occasions (3 holiday dates each)`, r.history.map(h => ({ label: h.hijri, date: h.start })));
+        }},
+        { title: 'Total Eid-ul-Adha', val: adhaCount, sub: 'Click to view Eid dates', click: () => {
+          const r = islamicResults.find(i => i.key === 'EID_ADHA');
+          openModal(r.name, `${r.occurrences} Eid-ul-Adha occasions (3 holiday dates each)`, r.history.map(h => ({ label: h.hijri, date: h.start })));
+        }},
+        { title: 'Total Islamic Occasions', val: totalIslamic, sub: 'Across 10 sacred milestones', click: () => openModal('All Islamic Occasions', 'Summary by sacred event', islamicResults.map(i => ({ label: i.name, date: `${i.occurrences} times` }))) },
+        { title: 'Total National Occasions', val: totalNational, sub: 'Pakistan national days', click: () => openModal('National Occasions', 'Summary by national day', nationalResults.map(n => ({ label: n.name, date: `${n.occurrences} times` }))) },
+        { title: 'Total Special-Day Dates', val: distinctSpecialDates.size, sub: 'Distinct calendar dates observed', click: () => openModal('Next Birthday', `Turning ${nextBdayYear - by}`, [{ label: 'Next Birthday Date', date: `${formatDMY(nextBday)} (${daysUntilBday} days left)` }]) },
+      ];
+
+      document.getElementById('cardsGrid').innerHTML = cards.map((c, idx) => `
+        <div class="glass-card stat-card" onclick="window._cardClicks[${idx}]()">
+          <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">${c.title}</div>
+          <div class="stat-val">${c.val.toLocaleString()}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">${c.sub}</div>
+        </div>
+      `).join('');
+      window._cardClicks = cards.map(c => c.click);
+
+      document.getElementById('lifeInNumbersList').innerHTML = [
+        ['Total Elapsed Days Lived', elapsedDays.toLocaleString()],
+        ['Total Fridays', totalFridays.toLocaleString()],
+        ['Total Ramadan Seasons', ramadanCount.toLocaleString()],
+        ['Total Eid Occasions (Fitr + Adha)', (fitrCount + adhaCount).toLocaleString()],
+        ['Total Special Occasions', totalNational.toLocaleString()],
+        ['Total Distinct Special-Event Dates', distinctSpecialDates.size.toLocaleString()],
+      ].map(([k, v]) => `<div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">${k}:</span><strong>${v}</strong></div>`).join('');
+
+      document.getElementById('fridayAndBirthdayBox').innerHTML = `
+        <div style="padding:0.75rem; background:rgba(229,185,76,0.1); border-radius:10px; border:1px solid rgba(229,185,76,0.25);">
+          <strong style="color:var(--gold-soft);">Total Fridays in your life: ${totalFridays.toLocaleString()}</strong>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">
+            Inclusive calendar count from ${dobDisplay} to ${formatDMY(today)}. Represents calendar Fridays, not confirmed prayer attendance.
+          </div>
+        </div>
+        <div style="padding:0.75rem; background:rgba(8,12,32,0.65); border-radius:10px; border:1px solid rgba(255,255,255,0.08);">
+          <strong style="color:var(--gold-soft);">Next Birthday Countdown:</strong>
+          <div>${daysUntilBday === 0 ? 'Happy Birthday Today!' : `${daysUntilBday} days remaining until ${formatDMY(nextBday)} (Turning ${nextBdayYear - by})`}</div>
+        </div>
+      `;
+
+      document.getElementById('islamicMethodNote').textContent =
+        method === 'PAKISTAN_OBSERVED'
+          ? 'Method: Pakistan Local Observed (+1d Lunar Crescent Alignment) • Subject to Ruet-e-Hilal moon sighting'
+          : 'Method: Umm al-Qura / Tabular Hijri Calculation';
+
+      document.getElementById('islamicList').innerHTML = islamicResults.map(ir => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(8,12,32,0.6); padding:0.6rem 0.85rem; border-radius:10px; cursor:pointer;"
+             onclick='openModal("${ir.name}", "${ir.occurrences} occurrences", ${JSON.stringify(ir.history.map(h => ({ label: h.hijri, date: h.start === h.end ? h.start : h.start + " → " + h.end })))})'>
+          <span style="font-size:0.88rem;">${ir.name}</span>
+          <span class="badge">${ir.occurrences}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('nationalList').innerHTML = nationalResults.map(nr => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(8,12,32,0.6); padding:0.6rem 0.85rem; border-radius:10px; cursor:pointer;"
+             onclick='openModal("${nr.name}", "${nr.occurrences} occurrences (${nr.occurrences} observed days)", ${JSON.stringify(nr.dates.map(d => ({ label: nr.name, date: d })))})'>
+          <span style="font-size:0.88rem;">${nr.name}</span>
+          <span class="badge">${nr.occurrences}</span>
+        </div>
+      `).join('');
+
+      renderTimeline();
+    }
+
+    function setTimelineFilter(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll('.btn-outline').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      if (!currentState) return;
+      const items = currentFilter === 'ALL'
+        ? currentState.timeline
+        : currentState.timeline.filter(t => t.category === currentFilter);
+
+      document.getElementById('timelineSubtitle').textContent = `Showing ${items.length} chronological milestones`;
+      document.getElementById('timelineContainer').innerHTML = items.map(ev => `
+        <div class="timeline-item">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem;">
+            <strong>${ev.title}</strong>
+            <span class="badge">${ev.displayDate}</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">${ev.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function downloadPDF() {
+      if (!currentState || !window.jspdf) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const s = currentState;
+
+      doc.setFillColor(11, 16, 38);
+      doc.rect(0, 0, 210, 297, 'F');
+      doc.setDrawColor(212, 175, 55);
+      doc.rect(12, 12, 186, 273);
+      doc.setTextColor(212, 175, 55);
+      doc.setFontSize(24);
+      doc.text('My Life Journey Report', 105, 65, { align: 'center' });
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.text(`Prepared for: ${s.name}`, 105, 95, { align: 'center' });
+      doc.text(`Date of Birth: ${s.dobDisplay} (${s.country})`, 105, 110, { align: 'center' });
+      doc.text(`Age: ${s.years} years, ${s.months} months, ${s.days} days`, 105, 125, { align: 'center' });
+      doc.text(`Total Elapsed Days Lived: ${s.elapsedDays.toLocaleString()}`, 105, 140, { align: 'center' });
+      doc.text(`Total Fridays in Life: ${s.totalFridays.toLocaleString()}`, 105, 155, { align: 'center' });
+
+      doc.addPage();
+      doc.setTextColor(11, 16, 38);
+      doc.setFontSize(18);
+      doc.text('Your Life in Numbers & Sacred Milestones', 20, 25);
+      doc.setFontSize(12);
+      const lines = [
+        `Total Elapsed Days: ${s.elapsedDays.toLocaleString()}`,
+        `Total Calendar Weeks: ${s.weeks.toLocaleString()}`,
+        `Total Complete Months: ${s.totalCompleteMonths.toLocaleString()}`,
+        `Total Hours Lived: ${s.totalHours.toLocaleString()}`,
+        `Total Minutes Lived: ${s.totalMinutes.toLocaleString()}`,
+        `Total Fridays: ${s.totalFridays.toLocaleString()}`,
+        `Total Ramadan Seasons: ${s.ramadanCount}`,
+        `Total Eid-ul-Fitr Occasions: ${s.fitrCount}`,
+        `Total Eid-ul-Adha Occasions: ${s.adhaCount}`,
+        `Total Islamic Occasions: ${s.totalIslamic}`,
+        `Total National Occasions: ${s.totalNational}`,
+        `Total Distinct Special-Event Dates: ${s.distinctSpecialCount}`,
+      ];
+      lines.forEach((line, i) => doc.text(`• ${line}`, 22, 42 + i * 10));
+
+      doc.save(`${s.name.replace(/\s+/g, '_')}_Life_Journey_Report.pdf`);
+    }
+
+    recalculateAll();
+  </script>
+</body>
+</html>
